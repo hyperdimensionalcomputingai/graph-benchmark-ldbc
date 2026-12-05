@@ -4,7 +4,7 @@
 
 This section describes how to benchmark the LDBC SNB SF1 data in [DuckDB](https://duckdb.org/) using the [DuckPGQ](https://duckpgq.org/) community extension. DuckPGQ adds SQL/PGQ (the graph query extension of the SQL:2023 standard) to DuckDB: the graph is declared as a *property graph* over regular DuckDB tables and queried with `GRAPH_TABLE (... MATCH ...)` clauses embedded in SQL.
 
-The scripts target DuckDB 1.5.6 (the `duckdb` wheel from PyPI, pinned in `pyproject.toml`) with the DuckPGQ community extension published for that release.
+The scripts target DuckDB 2.0.1 (the `duckdb` wheel from PyPI, pinned in `pyproject.toml`) with the DuckPGQ community extension published for that release.
 
 ## Setup
 
@@ -13,9 +13,10 @@ DuckDB is an embedded database, so there is no server to run. The `duckdb` Pytho
 ```sql
 INSTALL duckpgq FROM community;
 LOAD duckpgq;
+SET active_grammar_extensions = ['duckpgq'];
 ```
 
-All scripts in this directory go through `common.py`, which opens the database (default `duckpgq/ldbc_snb_sf1.duckdb`, override with `DUCKPGQ_DB_PATH`) and loads the extension.
+DuckDB 2.0 parses SQL/PGQ (`CREATE PROPERTY GRAPH`, `GRAPH_TABLE`) only after the extension's grammar is switched on with the `SET` line; without it, `CREATE PROPERTY GRAPH` fails with a parser error. All scripts in this directory go through `common.py`, which opens the database (default `duckpgq/ldbc_snb_sf1.duckdb`, override with `DUCKPGQ_DB_PATH`) and loads the extension.
 
 ## Build graph
 
