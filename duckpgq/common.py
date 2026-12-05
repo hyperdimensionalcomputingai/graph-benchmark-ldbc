@@ -29,6 +29,8 @@ def connect(db_path: Path | str = DB_PATH, read_only: bool = False) -> duckdb.Du
 def load_duckpgq(conn: duckdb.DuckDBPyConnection) -> None:
     conn.execute("INSTALL duckpgq FROM community;")
     conn.execute("LOAD duckpgq;")
+    # DuckDB 2.0 only parses SQL/PGQ once the extension's grammar is switched on.
+    conn.execute("SET active_grammar_extensions = ['duckpgq'];")
 
 
 def duckdb_version(conn: duckdb.DuckDBPyConnection) -> str:
