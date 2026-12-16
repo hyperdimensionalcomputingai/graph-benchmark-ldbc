@@ -190,6 +190,9 @@ Times are in milliseconds. The ratio in parentheses is Neo4j mean / engine mean,
 | q28 | 2.369 | 1.513 (1.57x) | 1.332 (1.78x) | 2.498 (0.95x) | 1.760 (1.35x) | 1.119 (2.12x) | 1.129 (2.10x) | 4.895 (0.48x) |
 | q29 | 2.621 | 1.022 (2.56x) | 0.534 (4.91x) | 2.963 (0.88x) | 0.901 (2.91x) | 0.578 (4.53x) | 1.240 (2.11x) | 4.379 (0.60x) |
 | q30 | 1,359.978 | 146.520 (9.28x) | 38.414 (35.40x) | 34.313 (39.63x) | 18.604 (73.10x) | 17.883 (76.05x) | 24.702 (55.06x) | timeout |
+| **geomean vs Neo4j** | 1.00x | 0.90x | 2.90x | 0.79x | 2.45x | 4.58x | 1.70x | 3.11x\* |
+
+The last row is the geometric mean of each engine's 30 speedup ratios over Neo4j, as one summary across all queries. It uses the geometric mean because an arithmetic mean of ratios is dominated by the few queries where Neo4j is very slow: the arithmetic mean puts Kuzu at 2.55x, mostly because of Q20 and Q30, though it's slower than Neo4j on half the queries. \*FalkorDB's figure covers the 29 queries it finished; counting Q30 at the 10-second limit, which flatters it, would lower it to 2.80x.
 
 ![](results/benchmark_heatmap.png)
 
