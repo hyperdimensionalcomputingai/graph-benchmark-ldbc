@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 
@@ -13,8 +14,8 @@ UNIT_TO_MS = {
     "µs": 0.001,
     "ns": 0.000001,
 }
-ROUND_MS_DECIMALS = 1
-SPEEDUP_DECIMALS = 1
+ROUND_MS_DECIMALS = 3
+SPEEDUP_DECIMALS = 2
 # Column order for tables and plots; unlisted engines go last, alphabetically.
 ENGINE_ORDER = ["neo4j", "kuzu", "ladybug", "lance-graph", "lance-csr", "duckpgq", "falkordb"]
 
@@ -75,7 +76,7 @@ def sort_query_key(name: str) -> tuple[int, int | str]:
 def to_markdown_table(headers: list[str], rows: list[list[str]]) -> str:
     lines = []
     lines.append("| " + " | ".join(headers) + " |")
-    lines.append("| " + " | ".join("---" for _ in headers) + " |")
+    lines.append("| --- | " + " | ".join("---:" for _ in headers[1:]) + " |")
     for row in rows:
         lines.append("| " + " | ".join(row) + " |")
     return "\n".join(lines)
@@ -160,6 +161,7 @@ def main() -> None:
     # A space before the version lets narrow columns wrap instead of overflowing.
     headers = ["Query"] + [re.sub(r"-(?=\d)", " ", system) + " (ms)" for system in systems]
     rows = []
+    speedups: dict[str, list[float]] = {system: [] for system in systems}
     plot_queries: list[str] = []
     plot_values: list[list[float | None]] = []
     for query in all_queries:
@@ -177,7 +179,7 @@ def main() -> None:
             if value is None:
                 row.append("timeout" if query in system_timeouts[system] else "n/a")
                 continue
-            value_text = f"{format(value, f'.{ROUND_MS_DECIMALS}f')}ms"
+            value_text = f"{value:,.{ROUND_MS_DECIMALS}f}"
             if (
                 neo4j_system
                 and system != neo4j_system
@@ -186,11 +188,23 @@ def main() -> None:
                 and value > 0
             ):
                 speedup = neo4j_value / value
+                speedups[system].append(speedup)
                 value_text = f"{value_text} ({speedup:.{SPEEDUP_DECIMALS}f}x)"
             row.append(value_text)
         rows.append(row)
         plot_queries.append(display_query)
         plot_values.append(series)
+
+    if neo4j_system:
+        # Geometric, not arithmetic: an arithmetic mean of ratios is dominated by a few very slow Neo4j queries.
+        summary = ["**geomean vs Neo4j**"]
+        for system in systems:
+            ratios = [1.0] * len(all_queries) if system == neo4j_system else speedups[system]
+            partial = "\\*" if len(ratios) < len(all_queries) else ""
+            summary.append(
+                f"{math.exp(sum(map(math.log, ratios)) / len(ratios)):.2f}x{partial}" if ratios else "n/a"
+            )
+        rows.append(summary)
 
     print(to_markdown_table(headers, rows))
     # plot_results(
