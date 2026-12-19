@@ -31,8 +31,8 @@ RUNS=(
   "lance_graph lance-graph-0.5.4"
   "duckpgq duckpgq-2.0.1"
   "falkordb falkordb-6.0.2"
-  "lance_csr lance-csr-0.17.0-memory memory"
-  "lance_csr lance-csr-0.17.0-lazy lazy"
+  "lance_csr lance-csr-0.20.0-memory memory"
+  "lance_csr lance-csr-0.20.0-lazy lazy"
 )
 for run in "${RUNS[@]}"; do
   read -r dir name mode <<< "$run"
